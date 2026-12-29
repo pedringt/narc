@@ -5,6 +5,9 @@ const app = fs.readFileSync(new URL('./day-desktop-app.js', import.meta.url), 'u
 // The desktop file must at least parse (a duplicate top-level declaration
 // once blanked the page while every source check here still passed).
 assert.doesNotThrow(() => new Function(app.replace(/^import [^\n]*\n/m, '')), 'day-desktop-app.js parses');
+// Every path asks search engines not to list the site.
+const vercel = JSON.parse(fs.readFileSync(new URL('./vercel.json', import.meta.url), 'utf8'));
+assert.deepEqual(vercel.headers.find((r) => r.source === '/(.*)').headers.filter((h) => h.key === 'X-Robots-Tag').map((h) => h.value), ['noindex, nofollow']);
 assert.match(app, /mobileDetail:\s*\{\s*email:\s*true/, 'opening email should be visible on mobile');
 assert.match(app, /show-detail/, 'mobile detail class should be applied by the app');
 assert.match(app, /setMobileDetail\('messages', true\)/, 'message selection should open mobile detail');
